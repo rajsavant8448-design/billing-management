@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { useRouter } from "next/navigation";
 
 const initialProducts = [
   { id: 1, name: "Laptop", price: 55000, stock: 10 },
@@ -12,11 +13,15 @@ const initialProducts = [
 ];
 
 export default function Home() {
+  const router = useRouter();
+  const [user, setUser] = useState(null);
   const [products, setProducts] = useState(initialProducts);
   const [cart, setCart] = useState([]);
   const [customer, setCustomer] = useState("");
   const [phone, setPhone] = useState("");
   const [discount, setDiscount] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const mountedRef = useRef(true);
 
   const subtotal = cart.reduce(
     (total, item) => total + item.price * item.quantity,
@@ -27,6 +32,48 @@ export default function Home() {
   const taxableAmount = subtotal - discountAmount;
   const gst = taxableAmount * 0.18;
   const total = taxableAmount + gst;
+
+  useEffect(() => {
+    mountedRef.current = true;
+    let cancelled = false;
+
+    const loadUser = async () => {
+      try {
+        const response = await fetch("/api/auth/me");
+        if (cancelled) return;
+        if (response.ok) {
+          const data = await response.json();
+          setUser(data.user);
+        } else {
+          router.push("/login");
+        }
+      } catch {
+        if (cancelled) return;
+        router.push("/login");
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadUser();
+
+    return () => {
+      cancelled = true;
+      mountedRef.current = false;
+    };
+  }, [router]);
+
+  const handleLogout = useCallback(async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      router.push("/login");
+      router.refresh();
+    } catch {
+      alert("Logout failed");
+    }
+  }, [router]);
 
   const addToCart = (product) => {
     const existing = cart.find((item) => item.id === product.id);
@@ -115,6 +162,15 @@ export default function Home() {
     ]);
   };
 
+  if (isLoading) {
+    return (
+      <div className="loading">
+        <div className="spinner"></div>
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
   return (
     <main className="dashboard">
 
@@ -144,11 +200,16 @@ export default function Home() {
           </div>
 
           <div className="profile">
-            <span>👤</span>
-            <div>
-              <strong>Admin</strong>
-              <small>Administrator</small>
+            <span className="avatar">
+              {user?.fullName?.charAt(0) || user?.username?.charAt(0) || "A"}
+            </span>
+            <div className="user-info">
+              <strong>{user?.fullName || "Admin"}</strong>
+              <small>{user?.role || "Administrator"}</small>
             </div>
+            <button onClick={handleLogout} className="logoutBtn">
+              Logout
+            </button>
           </div>
         </header>
 

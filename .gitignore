@@ -23,6 +23,7 @@
 # misc
 .DS_Store
 *.pem
+*.sql
 
 # debug
 npm-debug.log*
@@ -36,6 +37,13 @@ yarn-error.log*
 # vercel
 .vercel
 
+# temporary scripts
+verify-migration.cjs
+verify-migration.mjs
+update-schema.cjs
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel

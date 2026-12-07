@@ -1,6 +1,6 @@
 import "./globals.css";
 
-export const metadata = {
+export const metadata = {           
   title: "BillPro - Billing Management",
   description: "Professional Billing Management System",
 };
