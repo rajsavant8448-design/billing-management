@@ -9,6 +9,17 @@ const formatCurrency = (amount) => {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
 };
 
+const FIXED_GST_RATES = [0, 5, 12, 28];
+const CUSTOM_GST_OPTION = "custom";
+
+function isValidGstRate(rate) {
+  if (rate === "") return true;
+  const num = parseFloat(rate);
+  if (isNaN(num)) return false;
+  if (FIXED_GST_RATES.includes(num)) return true;
+  return num >= 0 && num <= 100;
+}
+
 export default function EditInvoicePage() {
   const router = useRouter();
   const params = useParams();
@@ -28,6 +39,7 @@ export default function EditInvoicePage() {
     discountType: "percentage",
     notes: "",
     dueDate: "",
+    gstEnabled: true,
   });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -75,6 +87,7 @@ export default function EditInvoicePage() {
           discountType: invoiceData.invoice.discountType || "percentage",
           notes: invoiceData.invoice.notes || "",
           dueDate: invoiceData.invoice.dueDate ? invoiceData.invoice.dueDate.split("T")[0] : "",
+          gstEnabled: invoiceData.invoice.gstEnabled !== false,
         });
       }
     } catch (err) {
@@ -157,18 +170,20 @@ export default function EditInvoicePage() {
       const taxableAmount = itemTotal - itemDiscountAmount;
       totalTaxableAmount += taxableAmount;
 
-      const cgstRate = gstRate / 2;
-      const sgstRate = gstRate / 2;
-      const cgstAmount = (taxableAmount * cgstRate) / 100;
-      const sgstAmount = (taxableAmount * sgstRate) / 100;
+      if (form.gstEnabled && gstRate > 0) {
+        const cgstRate = gstRate / 2;
+        const sgstRate = gstRate / 2;
+        const cgstAmount = (taxableAmount * cgstRate) / 100;
+        const sgstAmount = (taxableAmount * sgstRate) / 100;
 
-      totalCgstAmount += cgstAmount;
-      totalSgstAmount += sgstAmount;
+        totalCgstAmount += cgstAmount;
+        totalSgstAmount += sgstAmount;
+      }
     });
 
     const overallDiscountAmount = form.discountType === "percentage" ? (subtotal * parseFloat(form.discount || 0)) / 100 : parseFloat(form.discount || 0);
     const taxableAfterOverallDiscount = totalTaxableAmount - overallDiscountAmount;
-    const gstAmount = totalCgstAmount + totalSgstAmount;
+    const gstAmount = totalCgstAmount + totalSgstAmount + totalIgstAmount;
     const total = taxableAfterOverallDiscount + gstAmount;
 
     return {
@@ -194,6 +209,9 @@ export default function EditInvoicePage() {
       if (!item.productId) newErrors[`item_${index}_productId`] = "Product is required";
       if (!item.quantity || item.quantity <= 0) newErrors[`item_${index}_quantity`] = "Quantity must be positive";
       if (!item.price || parseFloat(item.price) <= 0) newErrors[`item_${index}_price`] = "Price must be positive";
+      if (form.gstEnabled && item.gstRate && !isValidGstRate(item.gstRate)) {
+        newErrors[`item_${index}_gstRate`] = "Invalid GST rate. Must be between 0 and 100";
+      }
     });
 
     setErrors(newErrors);
@@ -227,6 +245,7 @@ export default function EditInvoicePage() {
           discountType: form.discountType,
           notes: form.notes,
           dueDate: form.dueDate || null,
+          gstEnabled: form.gstEnabled,
         }),
       });
       const data = await res.json();
@@ -312,6 +331,25 @@ export default function EditInvoicePage() {
                 disabled={submitting}
               />
             </div>
+          </div>
+        </div>
+
+        <div className={styles.formSection}>
+          <div className={styles.sectionHeader}>
+            <h3 className={styles.sectionTitle}>Invoice Settings</h3>
+          </div>
+          <div className={styles.formField} style={{ maxWidth: "300px" }}>
+            <label className={styles.checkboxLabel}>
+              <input
+                type="checkbox"
+                checked={form.gstEnabled}
+                onChange={(e) => setForm({ ...form, gstEnabled: e.target.checked })}
+                disabled={submitting}
+                className={styles.checkbox}
+              />
+              <span>Enable GST Calculation</span>
+            </label>
+            <p className={styles.fieldHint}>When disabled, invoice will be calculated without any GST.</p>
           </div>
         </div>
 
@@ -404,19 +442,47 @@ export default function EditInvoicePage() {
                     {errors[`item_${index}_price`] && <span className={styles.fieldError}>{errors[`item_${index}_price`]}</span>}
                   </div>
 
-                  <div className={styles.itemField}>
-                    <label className={styles.formLabel}>GST Rate (%)</label>
-                    <input
-                      type="number"
-                      value={item.gstRate}
-                      onChange={(e) => handleItemChange(index, "gstRate", e.target.value)}
-                      step="0.01"
-                      min="0"
-                      max="28"
-                      className={styles.formInput}
-                      disabled={submitting}
-                    />
-                  </div>
+                  {form.gstEnabled && (
+                    <div className={styles.itemField}>
+                      <label className={styles.formLabel}>GST Rate (%)</label>
+                      <div style={{ display: "flex", gap: "8px" }}>
+                        <select
+                          value={FIXED_GST_RATES.includes(parseFloat(item.gstRate)) ? item.gstRate : CUSTOM_GST_OPTION}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (value === CUSTOM_GST_OPTION) {
+                              handleItemChange(index, "gstRate", item.gstRate && !FIXED_GST_RATES.includes(parseFloat(item.gstRate)) ? item.gstRate : "");
+                            } else {
+                              handleItemChange(index, "gstRate", value);
+                            }
+                          }}
+                          className={`${styles.formInput} ${errors[`item_${index}_gstRate`] ? styles.inputError : ""}`}
+                          disabled={submitting}
+                          style={{ flex: "1", minWidth: "120px" }}
+                        >
+                          <option value={CUSTOM_GST_OPTION}>Custom GST</option>
+                          {FIXED_GST_RATES.map(rate => (
+                            <option key={rate} value={rate}>{rate}%</option>
+                          ))}
+                        </select>
+                        {(!FIXED_GST_RATES.includes(parseFloat(item.gstRate)) || item.gstRate === "") && (
+                          <input
+                            type="number"
+                            value={!FIXED_GST_RATES.includes(parseFloat(item.gstRate)) ? item.gstRate : ""}
+                            onChange={(e) => handleItemChange(index, "gstRate", e.target.value)}
+                            step="0.01"
+                            min="0"
+                            max="100"
+                            placeholder="Enter %"
+                            className={`${styles.formInput} ${errors[`item_${index}_gstRate`] ? styles.inputError : ""}`}
+                            disabled={submitting}
+                            style={{ flex: "1", minWidth: "100px" }}
+                          />
+                        )}
+                      </div>
+                      {errors[`item_${index}_gstRate`] && <span className={styles.fieldError}>{errors[`item_${index}_gstRate`]}</span>}
+                    </div>
+                  )}
 
                   <div className={styles.itemField}>
                     <label className={styles.formLabel}>Discount</label>
@@ -458,17 +524,21 @@ export default function EditInvoicePage() {
                     <span>Taxable:</span>
                     <span>{formatCurrency((parseFloat(item.price || 0) * parseInt(item.quantity || 0)) - (item.discountType === "percentage" ? (parseFloat(item.price || 0) * parseInt(item.quantity || 0) * parseFloat(item.discount || 0)) / 100 : parseFloat(item.discount || 0)))}</span>
                   </div>
-                  <div className={styles.itemTotalRow}>
-                    <span>CGST ({parseFloat(item.gstRate || 0) / 2}%):</span>
-                    <span>{formatCurrency(((parseFloat(item.price || 0) * parseInt(item.quantity || 0) - (item.discountType === "percentage" ? (parseFloat(item.price || 0) * parseInt(item.quantity || 0) * parseFloat(item.discount || 0)) / 100 : parseFloat(item.discount || 0))) * (parseFloat(item.gstRate || 0) / 2)) / 100)}</span>
-                  </div>
-                  <div className={styles.itemTotalRow}>
-                    <span>SGST ({parseFloat(item.gstRate || 0) / 2}%):</span>
-                    <span>{formatCurrency(((parseFloat(item.price || 0) * parseInt(item.quantity || 0) - (item.discountType === "percentage" ? (parseFloat(item.price || 0) * parseInt(item.quantity || 0) * parseFloat(item.discount || 0)) / 100 : parseFloat(item.discount || 0))) * (parseFloat(item.gstRate || 0) / 2)) / 100)}</span>
-                  </div>
+                  {form.gstEnabled && item.gstRate && (
+                    <>
+                      <div className={styles.itemTotalRow}>
+                        <span>CGST ({(parseFloat(item.gstRate) / 2).toFixed(2)}%):</span>
+                        <span>{formatCurrency(((parseFloat(item.price || 0) * parseInt(item.quantity || 0) - (item.discountType === "percentage" ? (parseFloat(item.price || 0) * parseInt(item.quantity || 0) * parseFloat(item.discount || 0)) / 100 : parseFloat(item.discount || 0))) * (parseFloat(item.gstRate) / 2)) / 100)}</span>
+                      </div>
+                      <div className={styles.itemTotalRow}>
+                        <span>SGST ({(parseFloat(item.gstRate) / 2).toFixed(2)}%):</span>
+                        <span>{formatCurrency(((parseFloat(item.price || 0) * parseInt(item.quantity || 0) - (item.discountType === "percentage" ? (parseFloat(item.price || 0) * parseInt(item.quantity || 0) * parseFloat(item.discount || 0)) / 100 : parseFloat(item.discount || 0))) * (parseFloat(item.gstRate) / 2)) / 100)}</span>
+                      </div>
+                    </>
+                  )}
                   <div className={styles.itemTotalRow} style={{ fontWeight: 600 }}>
                     <span>Total:</span>
-                    <span>{formatCurrency((parseFloat(item.price || 0) * parseInt(item.quantity || 0) - (item.discountType === "percentage" ? (parseFloat(item.price || 0) * parseInt(item.quantity || 0) * parseFloat(item.discount || 0)) / 100 : parseFloat(item.discount || 0))) * (1 + parseFloat(item.gstRate || 0) / 100))}</span>
+                    <span>{formatCurrency((parseFloat(item.price || 0) * parseInt(item.quantity || 0) - (item.discountType === "percentage" ? (parseFloat(item.price || 0) * parseInt(item.quantity || 0) * parseFloat(item.discount || 0)) / 100 : parseFloat(item.discount || 0))) * (1 + (form.gstEnabled ? parseFloat(item.gstRate || 0) : 0) / 100))}</span>
                   </div>
                 </div>
               </div>
@@ -496,14 +566,18 @@ export default function EditInvoicePage() {
                 <span>Taxable Amount:</span>
                 <span>{formatCurrency(totals.taxableAmount)}</span>
               </div>
-              <div className={styles.summaryRow}>
-                <span>CGST ({totals.subtotal > 0 ? (totals.cgstAmount / totals.taxableAmount * 100).toFixed(2) : 0}%):</span>
-                <span>{formatCurrency(totals.cgstAmount)}</span>
-              </div>
-              <div className={styles.summaryRow}>
-                <span>SGST ({totals.subtotal > 0 ? (totals.sgstAmount / totals.taxableAmount * 100).toFixed(2) : 0}%):</span>
-                <span>{formatCurrency(totals.sgstAmount)}</span>
-              </div>
+              {form.gstEnabled && totals.gstAmount > 0 && (
+                <>
+                  <div className={styles.summaryRow}>
+                    <span>CGST ({totals.subtotal > 0 ? (totals.cgstAmount / totals.taxableAmount * 100).toFixed(2) : 0}%):</span>
+                    <span>{formatCurrency(totals.cgstAmount)}</span>
+                  </div>
+                  <div className={styles.summaryRow}>
+                    <span>SGST ({totals.subtotal > 0 ? (totals.sgstAmount / totals.taxableAmount * 100).toFixed(2) : 0}%):</span>
+                    <span>{formatCurrency(totals.sgstAmount)}</span>
+                  </div>
+                </>
+              )}
               <div className={`${styles.summaryRow} ${styles.grandTotal}`}>
                 <span>Grand Total:</span>
                 <span>{formatCurrency(totals.total)}</span>

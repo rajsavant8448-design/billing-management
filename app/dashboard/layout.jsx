@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
+import { Toaster } from "@/components/ui";
 import styles from "./layout.module.css";
 
 export default function DashboardLayout({ children }) {
@@ -48,6 +49,7 @@ export default function DashboardLayout({ children }) {
           {children}
         </main>
       </div>
+      <Toaster position="top-right" />
     </div>
   );
 }

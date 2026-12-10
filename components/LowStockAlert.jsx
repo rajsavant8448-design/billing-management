@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Badge } from "@/components/ui";
+import { SkeletonTable } from "@/components/ui";
 import styles from "./LowStockAlert.module.css";
 
 export default function LowStockAlert({ products, title = "Low Stock Alerts", href = "/dashboard/inventory" }) {
@@ -60,9 +62,9 @@ export default function LowStockAlert({ products, title = "Low Stock Alerts", hr
               </div>
               <div className={styles.status}>
                 {isCritical ? (
-                  <span className={`${styles.badge} ${styles.critical}`}>Out of Stock</span>
+                  <Badge variant="error">Out of Stock</Badge>
                 ) : (
-                  <span className={`${styles.badge} ${styles.warning}`}>Low Stock</span>
+                  <Badge variant="warning">Low Stock</Badge>
                 )}
               </div>
             </li>

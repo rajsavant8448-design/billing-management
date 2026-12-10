@@ -1,14 +1,14 @@
 .card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
-  border: 1px solid #f3f4f6;
-  transition: box-shadow 0.2s, transform 0.2s;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-6);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-base), transform var(--transition-base);
 }
 
 .card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
 
@@ -16,47 +16,18 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 1rem;
+  margin-bottom: var(--spacing-4);
 }
 
 .iconWrapper {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
   font-size: 1.5rem;
-}
-
-.blue {
-  background: #dbeafe;
-  color: #2563eb;
-}
-
-.green {
-  background: #dcfce7;
-  color: #16a34a;
-}
-
-.purple {
-  background: #f3e8ff;
-  color: #9333ea;
-}
-
-.orange {
-  background: #ffedd5;
-  color: #ea580c;
-}
-
-.red {
-  background: #fef2f2;
-  color: #dc2626;
-}
-
-.teal {
-  background: #ccfbf1;
-  color: #0d9488;
+  flex-shrink: 0;
 }
 
 .change {
@@ -67,61 +38,67 @@
 }
 
 .changeValue {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
 }
 
 .positive {
-  color: #16a34a;
+  color: var(--color-success-600);
 }
 
 .negative {
-  color: #dc2626;
+  color: var(--color-error-600);
 }
 
 .neutral {
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .changeLabel {
-  font-size: 0.7rem;
-  color: #9ca3af;
-  margin-top: 0.125rem;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin-top: var(--spacing-1);
 }
 
 .content {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--spacing-1);
 }
 
 .title {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #6b7280;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-muted);
   margin: 0;
 }
 
 .value {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #111827;
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
   margin: 0;
   line-height: 1.2;
 }
 
 @media (max-width: 640px) {
   .card {
-    padding: 1.25rem;
+    padding: var(--spacing-4);
   }
 
   .value {
-    font-size: 1.5rem;
+    font-size: var(--text-2xl);
   }
 
   .iconWrapper {
     width: 40px;
     height: 40px;
     font-size: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
   }
 }

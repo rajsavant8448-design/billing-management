@@ -86,6 +86,7 @@ export async function GET(request, { params }) {
 
     const { invoice, items, payments, customer, business } = data;
     const isInterState = invoice.igstAmount > 0;
+    const gstEnabled = invoice.gstEnabled !== false; // default true for backward compatibility
     const totalInWords = numberToWords(parseFloat(invoice.total));
 
     const html = `
@@ -190,13 +191,13 @@ export async function GET(request, { params }) {
         ${business?.businessGstin ? `<p class="gstin">GSTIN: ${business.businessGstin}</p>` : ''}
       </div>
       <div class="invoice-title">
-        <h2>TAX INVOICE</h2>
+        <h2>${gstEnabled ? 'TAX INVOICE' : 'INVOICE'}</h2>
         <div class="invoice-meta">
           <div><strong>Invoice #:</strong> ${invoice.invoiceNumber}</div>
           <div><strong>Sale #:</strong> ${invoice.saleNumber}</div>
           <div><strong>Date:</strong> ${formatDate(invoice.createdAt)}</div>
           <div><strong>Due Date:</strong> ${invoice.dueDate ? formatDate(invoice.dueDate) : "—"}</div>
-          <div><strong>Type:</strong> ${isInterState ? "Inter-State Supply (IGST)" : "Intra-State Supply (CGST + SGST)"}</div>
+          ${gstEnabled ? `<div><strong>Type:</strong> ${isInterState ? "Inter-State Supply (IGST)" : "Intra-State Supply (CGST + SGST)"}</div>` : ''}
         </div>
       </div>
     
@@ -224,7 +225,7 @@ export async function GET(request, { params }) {
           <th style="width: 10%;" class="text-right">Rate</th>
           <th style="width: 8%;" class="text-right">Disc.</th>
           <th style="width: 10%;" class="text-right">Taxable</th>
-          ${!isInterState ? '<th style="width: 7%;" class="text-right">CGST</th><th style="width: 7%;" class="text-right">SGST</th>' : '<th style="width: 7%;" class="text-right">IGST</th>'}
+          ${gstEnabled ? (isInterState ? '<th style="width: 7%;" class="text-right">IGST</th>' : '<th style="width: 7%;" class="text-right">CGST</th><th style="width: 7%;" class="text-right">SGST</th>') : ''}
           <th style="width: 10%;" class="text-right">Total</th>
         </tr>
       </thead>
@@ -242,12 +243,12 @@ export async function GET(request, { params }) {
           <td class="text-right amount">${formatCurrency(item.price)}</td>
           <td class="text-right">${item.discount > 0 ? (item.discountType === 'percentage' ? item.discount + '%' : formatCurrency(item.discount)) : '-'}</td>
           <td class="text-right amount">${formatCurrency(item.taxableAmount)}</td>
-          ${!isInterState ? `
+          ${gstEnabled ? (isInterState ? `
+          <td class="text-right amount">${item.igstAmount > 0 ? formatCurrency(item.igstAmount) : '-'}</td>
+          ` : `
           <td class="text-right amount">${item.cgstAmount > 0 ? formatCurrency(item.cgstAmount) : '-'}</td>
           <td class="text-right amount">${item.sgstAmount > 0 ? formatCurrency(item.sgstAmount) : '-'}</td>
-          ` : `
-          <td class="text-right amount">${item.igstAmount > 0 ? formatCurrency(item.igstAmount) : '-'}</td>
-          `}
+          `) : ''}
           <td class="text-right amount">${formatCurrency(item.total)}</td>
         </tr>
         `).join('')}
@@ -271,7 +272,12 @@ export async function GET(request, { params }) {
           <td class="label">Taxable Amount</td>
           <td class="value">${formatCurrency(invoice.taxableAmount)}</td>
         </tr>
-        ${!isInterState ? `
+        ${gstEnabled ? (isInterState ? `
+        <tr>
+          <td class="label">IGST (${invoice.igstRate}%)</td>
+          <td class="value">${formatCurrency(invoice.igstAmount)}</td>
+        </tr>
+        ` : `
         <tr>
           <td class="label">CGST (${invoice.cgstRate}%)</td>
           <td class="value">${formatCurrency(invoice.cgstAmount)}</td>
@@ -280,12 +286,7 @@ export async function GET(request, { params }) {
           <td class="label">SGST (${invoice.sgstRate}%)</td>
           <td class="value">${formatCurrency(invoice.sgstAmount)}</td>
         </tr>
-        ` : `
-        <tr>
-          <td class="label">IGST (${invoice.igstRate}%)</td>
-          <td class="value">${formatCurrency(invoice.igstAmount)}</td>
-        </tr>
-        `}
+        `) : ''}
         <tr class="grand-total">
           <td class="label">Grand Total</td>
           <td class="value">${formatCurrency(invoice.total)}</td>
@@ -296,8 +297,8 @@ export async function GET(request, { params }) {
           <td class="value">${formatCurrency(invoice.paidAmount)}</td>
         </tr>
         <tr class="balance-row">
-          <td className="label">Balance Due</td>
-          <td className="value">${formatCurrency(invoice.balanceAmount)}</td>
+          <td class="label">Balance Due</td>
+          <td class="value">${formatCurrency(invoice.balanceAmount)}</td>
         </tr>
         ` : ''}
       </table>

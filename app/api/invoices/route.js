@@ -33,7 +33,10 @@ async function getNextInvoiceNumber(tx) {
   return invoiceNumber;
 }
 
-function calculateGST(taxableAmount, gstRate, isInterState) {
+function calculateGST(taxableAmount, gstRate, isInterState, gstEnabled = true) {
+  if (!gstEnabled || gstRate === 0) {
+    return { cgstRate: 0, cgstAmount: 0, sgstRate: 0, sgstAmount: 0, igstRate: 0, igstAmount: 0, gstAmount: 0 };
+  }
   if (isInterState) {
     const igstRate = gstRate;
     const igstAmount = (taxableAmount * igstRate) / 100;
@@ -102,6 +105,7 @@ export async function GET(request) {
           customerName: invoices.customerName,
           customerPhone: invoices.customerPhone,
           customerState: invoices.customerState,
+          gstEnabled: invoices.gstEnabled,
           subtotal: invoices.subtotal,
           discount: invoices.discount,
           discountAmount: invoices.discountAmount,
@@ -160,6 +164,7 @@ export async function POST(request) {
       discountType = "percentage",
       notes,
       dueDate,
+      gstEnabled = true,
     } = body;
 
     if (!customerId || !items || items.length === 0) {
@@ -204,6 +209,12 @@ export async function POST(request) {
 
       const price = parseFloat(item.price || product.price);
       const gstRate = parseFloat(item.gstRate || product.gstRate);
+      
+      // Validate GST rate (0-100)
+      if (gstEnabled && (isNaN(gstRate) || gstRate < 0 || gstRate > 100)) {
+        return NextResponse.json({ error: `Invalid GST rate: ${gstRate}. Must be between 0 and 100.` }, { status: 400 });
+      }
+
       const itemDiscount = parseFloat(item.discount || 0);
       const itemDiscountType = item.discountType || "percentage";
 
@@ -217,7 +228,7 @@ export async function POST(request) {
       }
 
       const taxableAmount = price * item.quantity - discountAmount;
-      const gst = calculateGST(taxableAmount, gstRate, isInterState);
+      const gst = calculateGST(taxableAmount, gstRate, isInterState, gstEnabled);
       const total = taxableAmount + gst.gstAmount;
 
       subtotal += price * item.quantity;
@@ -268,17 +279,18 @@ export async function POST(request) {
           customerAddress: customer.address,
           customerGstin: customer.gstin,
           customerState: customer.state,
+          gstEnabled,
           subtotal: subtotal.toFixed(2),
           discount: discount.toFixed(2),
           discountAmount: overallDiscountAmount.toFixed(2),
           taxableAmount: totalTaxableAmount.toFixed(2),
-          cgstRate: isInterState ? "0.00" : (processedItems[0]?.cgstRate?.toFixed(2) || "0.00"),
-          cgstAmount: totalCgstAmount.toFixed(2),
-          sgstRate: isInterState ? "0.00" : (processedItems[0]?.sgstRate?.toFixed(2) || "0.00"),
-          sgstAmount: totalSgstAmount.toFixed(2),
-          igstRate: isInterState ? (processedItems[0]?.igstRate?.toFixed(2) || "0.00") : "0.00",
-          igstAmount: totalIgstAmount.toFixed(2),
-          gstAmount: totalGstAmount.toFixed(2),
+          cgstRate: gstEnabled && !isInterState ? (processedItems[0]?.cgstRate?.toFixed(2) || "0.00") : "0.00",
+          cgstAmount: gstEnabled ? totalCgstAmount.toFixed(2) : "0.00",
+          sgstRate: gstEnabled && !isInterState ? (processedItems[0]?.sgstRate?.toFixed(2) || "0.00") : "0.00",
+          sgstAmount: gstEnabled ? totalSgstAmount.toFixed(2) : "0.00",
+          igstRate: gstEnabled && isInterState ? (processedItems[0]?.igstRate?.toFixed(2) || "0.00") : "0.00",
+          igstAmount: gstEnabled ? totalIgstAmount.toFixed(2) : "0.00",
+          gstAmount: gstEnabled ? totalGstAmount.toFixed(2) : "0.00",
           total: total.toFixed(2),
           paidAmount: "0.00",
           balanceAmount: total.toFixed(2),

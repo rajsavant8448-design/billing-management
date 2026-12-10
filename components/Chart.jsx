@@ -3,7 +3,7 @@
 import { useRef, useEffect } from "react";
 import styles from "./Chart.module.css";
 
-export default function Chart({ data, labels, type = "line", height = 300, color = "#667eea", fill = true }) {
+export default function Chart({ data, labels, type = "line", height = 300, color = "var(--color-primary-600)", fill = true }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -60,7 +60,7 @@ function drawChart(ctx, width, height, data, labels, type, color, fill) {
   ctx.clearRect(0, 0, width, height);
 
   // Draw grid lines
-  ctx.strokeStyle = "#e5e7eb";
+  ctx.strokeStyle = "var(--border-light)";
   ctx.lineWidth = 1;
   ctx.beginPath();
 
@@ -73,7 +73,7 @@ function drawChart(ctx, width, height, data, labels, type, color, fill) {
   ctx.stroke();
 
   // Draw Y-axis labels
-  ctx.fillStyle = "#9ca3af";
+  ctx.fillStyle = "var(--text-muted)";
   ctx.font = "11px Inter, sans-serif";
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
@@ -157,7 +157,7 @@ function drawChart(ctx, width, height, data, labels, type, color, fill) {
     });
 
     // White inner circle for points
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = "var(--bg-primary)";
     points.forEach(p => {
       ctx.beginPath();
       ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
@@ -183,6 +183,12 @@ function formatNumber(num) {
 }
 
 function hexToRgba(hex, alpha) {
+  // Handle CSS variable colors
+  if (hex.startsWith("var(")) {
+    // For CSS variables, we'll use a fallback approach
+    const r = 37, g = 99, b = 235; // --color-primary-600 fallback
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
   const b = parseInt(hex.slice(5, 7), 16);

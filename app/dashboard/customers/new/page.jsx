@@ -29,6 +29,12 @@ export default function CustomerNewPage() {
     setErrors(prev => ({ ...prev, [name]: "" }));
   };
 
+  const validateGSTIN = (gstin) => {
+    if (!gstin) return true;
+    const gstinRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+    return gstinRegex.test(gstin.toUpperCase());
+  };
+
   const validateForm = () => {
     const newErrors = {};
     if (!formData.name.trim()) newErrors.name = "Customer name is required";
@@ -38,8 +44,13 @@ export default function CustomerNewPage() {
     if (formData.phone && !/^[\d\s\-\(\)\+]{10,20}$/.test(formData.phone.replace(/\s/g, ""))) {
       newErrors.phone = "Invalid phone number (10-20 digits)";
     }
-    if (formData.gstin && formData.gstin.length !== 15) {
-      newErrors.gstin = "GSTIN must be 15 characters";
+    if (formData.gstin) {
+      const cleanGstin = formData.gstin.toUpperCase().trim();
+      if (cleanGstin.length !== 15) {
+        newErrors.gstin = "GSTIN must be 15 characters";
+      } else if (!validateGSTIN(cleanGstin)) {
+        newErrors.gstin = "Invalid GSTIN format";
+      }
     }
     if (formData.pincode && !/^\d{6}$/.test(formData.pincode)) {
       newErrors.pincode = "Pincode must be 6 digits";

@@ -6,6 +6,7 @@ import Chart from "@/components/Chart";
 import RecentInvoices from "@/components/RecentInvoices";
 import RecentTransactions from "@/components/RecentTransactions";
 import LowStockAlert from "@/components/LowStockAlert";
+import { Skeleton, SkeletonStatCard, SkeletonChart, SkeletonTable } from "@/components/ui";
 import styles from "./page.module.css";
 
 const formatCurrency = (amount) => {
@@ -56,18 +57,39 @@ export default function DashboardPage() {
 
   if (isLoading) {
     return (
-      <div className={styles.loading}>
-        <div className={styles.skeletonGrid}>
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className={styles.skeletonCard}>
-              <div className={styles.skeletonLine} style={{ width: "60%" }}></div>
-              <div className={styles.skeletonLine} style={{ width: "100%" }}></div>
-            </div>
-          ))}
-          <div className={styles.skeletonChart}></div>
-          <div className={styles.skeletonTable}></div>
-          <div className={styles.skeletonTable}></div>
+      <div className={styles.page}>
+        <div className={styles.header}>
+          <div className={styles.headerSkeleton}>
+            <Skeleton variant="text" width="40%" height={28} />
+            <Skeleton variant="text" width="60%" height={16} />
+          </div>
         </div>
+
+        <section className={styles.statsGrid} aria-label="Key metrics">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <SkeletonStatCard key={i} />
+          ))}
+        </section>
+
+        <div className={styles.grid}>
+          <section className={styles.chartSection} aria-label="Sales overview">
+            <div className={styles.chartHeader}>
+              <div className={styles.headerSkeleton}>
+                <Skeleton variant="text" width="30%" height={22} />
+              </div>
+            </div>
+            <SkeletonChart height={300} />
+          </section>
+
+          <section className={styles.sideCards} aria-label="Quick insights">
+            <SkeletonTable />
+            <SkeletonTable />
+          </section>
+        </div>
+
+        <section className={styles.lowStockSection} aria-label="Low stock alerts">
+          <SkeletonTable />
+        </section>
       </div>
     );
   }
@@ -101,19 +123,19 @@ export default function DashboardPage() {
         <StatCard
           title="Total Customers"
           value={summary?.totalCustomers?.toLocaleString() || "0"}
-          icon="👥"
+          icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>}
           color="blue"
         />
         <StatCard
           title="Total Products"
           value={summary?.totalProducts?.toLocaleString() || "0"}
-          icon="📦"
+          icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>}
           color="green"
         />
         <StatCard
           title="Total Invoices"
           value={summary?.totalInvoices?.toLocaleString() || "0"}
-          icon="🧾"
+          icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>}
           color="purple"
         />
         <StatCard
@@ -121,20 +143,20 @@ export default function DashboardPage() {
           value={formatCurrency(summary?.totalSales || 0)}
           change={summary?.salesGrowth}
           changeLabel="vs last month"
-          icon="💰"
+          icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>}
           color="orange"
           trend={summary?.salesGrowth >= 0 ? "up" : "down"}
         />
         <StatCard
           title="Pending Payments"
           value={summary?.pendingPayments?.toLocaleString() || "0"}
-          icon="⏳"
+          icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle><path d="M12 17v-5"></path><path d="M12 7v-5"></path></svg>}
           color="red"
         />
         <StatCard
           title="Low Stock Items"
           value={summary?.lowStockCount?.toLocaleString() || "0"}
-          icon="⚠️"
+          icon={<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>}
           color="teal"
         />
       </section>
@@ -166,7 +188,7 @@ export default function DashboardPage() {
             data={chartData[chartView]?.data || []}
             labels={chartData[chartView]?.labels || []}
             height={300}
-            color="#667eea"
+            color="var(--color-primary-600)"
           />
         </section>
 

@@ -65,6 +65,7 @@ export const invoices = pgTable("invoices", {
   customerAddress: text("customer_address"),
   customerGstin: varchar("customer_gstin", { length: 15 }),
   customerState: varchar("customer_state", { length: 50 }),
+  gstEnabled: boolean("gst_enabled").notNull().default(true),
   subtotal: decimal("subtotal", { precision: 10, scale: 2 }).notNull(),
   discount: decimal("discount", { precision: 5, scale: 2 }).notNull().default("0"),
   discountAmount: decimal("discount_amount", { precision: 10, scale: 2 }).notNull().default("0"),

@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { Button, Input, Textarea, Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui";
+import { toast } from "@/components/ui";
 import styles from "./page.module.css";
 
 export default function SettingsPage() {
@@ -28,7 +30,6 @@ export default function SettingsPage() {
     invoicePrefix: "INV",
   });
   const [errors, setErrors] = useState({});
-  const [success, setSuccess] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [business, setBusiness] = useState(null);
 
@@ -49,6 +50,8 @@ export default function SettingsPage() {
             email: data.user.email || "",
             username: data.user.username || "",
           }));
+        } else {
+          router.push("/login");
         }
 
         if (businessRes.ok) {
@@ -113,7 +116,6 @@ export default function SettingsPage() {
     e.preventDefault();
     if (!validateProfile()) return;
     setIsSubmitting(true);
-    setSuccess("");
 
     try {
       const res = await fetch("/api/users/profile", {
@@ -127,9 +129,10 @@ export default function SettingsPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to update profile");
-      setSuccess("Profile updated successfully");
+      toast.success("Profile updated successfully");
       setUser(prev => ({ ...prev, fullName: formData.fullName, email: formData.email, username: formData.username }));
     } catch (err) {
+      toast.error(err.message);
       setErrors({ form: err.message });
     } finally {
       setIsSubmitting(false);
@@ -140,7 +143,6 @@ export default function SettingsPage() {
     e.preventDefault();
     if (!validatePassword()) return;
     setIsSubmitting(true);
-    setSuccess("");
 
     try {
       const res = await fetch("/api/users/password", {
@@ -153,9 +155,10 @@ export default function SettingsPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to update password");
-      setSuccess("Password updated successfully");
+      toast.success("Password updated successfully");
       setFormData(prev => ({ ...prev, currentPassword: "", newPassword: "", confirmPassword: "" }));
     } catch (err) {
+      toast.error(err.message);
       setErrors({ form: err.message });
     } finally {
       setIsSubmitting(false);
@@ -165,7 +168,6 @@ export default function SettingsPage() {
   const handleBusinessSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setSuccess("");
 
     try {
       const res = await fetch("/api/business", {
@@ -186,9 +188,10 @@ export default function SettingsPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to update business settings");
-      setSuccess("Business settings updated successfully");
+      toast.success("Business settings updated successfully");
       setBusiness(data.business);
     } catch (err) {
+      toast.error(err.message);
       setErrors({ form: err.message });
     } finally {
       setIsSubmitting(false);
@@ -201,13 +204,19 @@ export default function SettingsPage() {
       router.push("/login");
       router.refresh();
     } catch {
-      alert("Logout failed");
+      toast.error("Logout failed");
     }
   };
 
   if (isLoading) {
     return <div className={styles.loading}>Loading settings...</div>;
   }
+
+  const tabs = [
+    { value: "profile", label: "Profile", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> },
+    { value: "password", label: "Password", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> },
+    { value: "business", label: "Business", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg> },
+  ];
 
   return (
     <div className={styles.page}>
@@ -220,350 +229,301 @@ export default function SettingsPage() {
 
       <div className={styles.settingsContainer}>
         <nav className={styles.tabNav} aria-label="Settings tabs">
-          <button
-            className={`${styles.tab} ${activeTab === "profile" ? styles.active : ""}`}
-            onClick={() => setActiveTab("profile")}
-          >
-            Profile
-          </button>
-          <button
-            className={`${styles.tab} ${activeTab === "password" ? styles.active : ""}`}
-            onClick={() => setActiveTab("password")}
-          >
-            Password
-          </button>
-          <button
-            className={`${styles.tab} ${activeTab === "business" ? styles.active : ""}`}
-            onClick={() => setActiveTab("business")}
-          >
-            Business
-          </button>
+          {tabs.map((tab) => (
+            <button
+              key={tab.value}
+              className={`${styles.tab} ${activeTab === tab.value ? styles.active : ""}`}
+              onClick={() => setActiveTab(tab.value)}
+            >
+              {tab.icon}
+              <span>{tab.label}</span>
+            </button>
+          ))}
         </nav>
 
         <div className={styles.tabContent}>
           {activeTab === "profile" && (
             <form onSubmit={handleProfileSubmit} className={styles.form} noValidate>
-              <div className={styles.section}>
-                <h2>Profile Information</h2>
-                {errors.form && <div className={styles.error}>{errors.form}</div>}
-                {success && <div className={styles.success}>{success}</div>}
-
-                <div className={styles.field}>
-                  <label htmlFor="fullName" className={styles.label}>Full Name</label>
-                  <input
-                    type="text"
+              <Card>
+                <CardHeader>
+                  <CardTitle>Profile Information</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Input
+                    label="Full Name"
                     id="fullName"
                     name="fullName"
                     value={formData.fullName}
                     onChange={handleChange}
-                    className={`${styles.input} ${errors.fullName ? styles.inputError : ""}`}
-                    disabled={isSubmitting}
+                    error={errors.fullName}
                     required
+                    disabled={isSubmitting}
+                    fullWidth
                   />
-                  {errors.fullName && <span className={styles.fieldError}>{errors.fullName}</span>}
-                </div>
-
-                <div className={styles.field}>
-                  <label htmlFor="email" className={styles.label}>Email Address</label>
-                  <input
+                  <Input
+                    label="Email Address"
                     type="email"
                     id="email"
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    className={`${styles.input} ${errors.email ? styles.inputError : ""}`}
-                    disabled={isSubmitting}
+                    error={errors.email}
                     required
+                    disabled={isSubmitting}
+                    fullWidth
                   />
-                  {errors.email && <span className={styles.fieldError}>{errors.email}</span>}
-                </div>
-
-                <div className={styles.field}>
-                  <label htmlFor="username" className={styles.label}>Username</label>
-                  <input
-                    type="text"
+                  <Input
+                    label="Username"
                     id="username"
                     name="username"
                     value={formData.username}
                     onChange={handleChange}
-                    className={`${styles.input} ${errors.username ? styles.inputError : ""}`}
-                    disabled={isSubmitting}
+                    error={errors.username}
                     required
+                    disabled={isSubmitting}
+                    fullWidth
                   />
-                  {errors.username && <span className={styles.fieldError}>{errors.username}</span>}
-                </div>
-
-                <div className={styles.field}>
-                  <label htmlFor="role" className={styles.label}>Role</label>
-                  <input
-                    type="text"
+                  <Input
+                    label="Role"
                     id="role"
                     value={user?.role || "admin"}
-                    className={`${styles.input} ${styles.disabledInput}`}
                     readOnly
+                    disabled
+                    fullWidth
                   />
-                </div>
-              </div>
-
-              <button type="submit" className={styles.saveBtn} disabled={isSubmitting}>
-                {isSubmitting ? "Saving..." : "Save Changes"}
-              </button>
+                </CardContent>
+                <CardFooter>
+                  <Button type="submit" variant="primary" loading={isSubmitting} disabled={isSubmitting}>
+                    {isSubmitting ? "Saving..." : "Save Changes"}
+                  </Button>
+                </CardFooter>
+              </Card>
             </form>
           )}
 
           {activeTab === "password" && (
             <form onSubmit={handlePasswordSubmit} className={styles.form} noValidate>
-              <div className={styles.section}>
-                <h2>Change Password</h2>
-                {errors.form && <div className={styles.error}>{errors.form}</div>}
-                {success && <div className={styles.success}>{success}</div>}
-
-                <div className={styles.field}>
-                  <label htmlFor="currentPassword" className={styles.label}>Current Password</label>
-                  <input
+              <Card>
+                <CardHeader>
+                  <CardTitle>Change Password</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Input
+                    label="Current Password"
                     type="password"
                     id="currentPassword"
                     name="currentPassword"
                     value={formData.currentPassword}
                     onChange={handleChange}
-                    className={`${styles.input} ${errors.currentPassword ? styles.inputError : ""}`}
-                    disabled={isSubmitting}
+                    error={errors.currentPassword}
                     required
+                    disabled={isSubmitting}
                     autoComplete="current-password"
+                    fullWidth
                   />
-                  {errors.currentPassword && <span className={styles.fieldError}>{errors.currentPassword}</span>}
-                </div>
-
-                <div className={styles.field}>
-                  <label htmlFor="newPassword" className={styles.label}>New Password</label>
-                  <input
+                  <Input
+                    label="New Password"
                     type="password"
                     id="newPassword"
                     name="newPassword"
                     value={formData.newPassword}
                     onChange={handleChange}
-                    className={`${styles.input} ${errors.newPassword ? styles.inputError : ""}`}
-                    disabled={isSubmitting}
+                    error={errors.newPassword}
                     required
+                    disabled={isSubmitting}
                     autoComplete="new-password"
+                    fullWidth
                   />
-                  {errors.newPassword && <span className={styles.fieldError}>{errors.newPassword}</span>}
-                </div>
-
-                <div className={styles.field}>
-                  <label htmlFor="confirmPassword" className={styles.label}>Confirm New Password</label>
-                  <input
+                  <Input
+                    label="Confirm New Password"
                     type="password"
                     id="confirmPassword"
                     name="confirmPassword"
                     value={formData.confirmPassword}
                     onChange={handleChange}
-                    className={`${styles.input} ${errors.confirmPassword ? styles.inputError : ""}`}
-                    disabled={isSubmitting}
+                    error={errors.confirmPassword}
                     required
+                    disabled={isSubmitting}
                     autoComplete="new-password"
+                    fullWidth
                   />
-                  {errors.confirmPassword && <span className={styles.fieldError}>{errors.confirmPassword}</span>}
-                </div>
-
-                <div className={styles.requirements}>
-                  <strong>Password requirements:</strong>
-                  <ul>
-                    <li>At least 8 characters</li>
-                    <li>One uppercase letter</li>
-                    <li>One lowercase letter</li>
-                    <li>One number</li>
-                  </ul>
-                </div>
-              </div>
-
-              <button type="submit" className={styles.saveBtn} disabled={isSubmitting}>
-                {isSubmitting ? "Updating..." : "Update Password"}
-              </button>
+                  <div className={styles.requirements}>
+                    <strong>Password requirements:</strong>
+                    <ul>
+                      <li>At least 8 characters</li>
+                      <li>One uppercase letter</li>
+                      <li>One lowercase letter</li>
+                      <li>One number</li>
+                    </ul>
+                  </div>
+                </CardContent>
+                <CardFooter>
+                  <Button type="submit" variant="primary" loading={isSubmitting} disabled={isSubmitting}>
+                    {isSubmitting ? "Updating..." : "Update Password"}
+                  </Button>
+                </CardFooter>
+              </Card>
             </form>
-           )}
+          )}
 
           {activeTab === "business" && (
             <form onSubmit={handleBusinessSubmit} className={styles.form} noValidate>
-              <div className={styles.section}>
-                <h2>Business Information</h2>
-                <p className={styles.sectionDescription}>This information will appear on invoices and reports.</p>
-                {errors.form && <div className={styles.error}>{errors.form}</div>}
-                {success && <div className={styles.success}>{success}</div>}
-
-                <div className={styles.field}>
-                  <label htmlFor="businessName" className={styles.label}>Business Name <span className={styles.required}>*</span></label>
-                  <input
-                    type="text"
+              <Card>
+                <CardHeader>
+                  <CardTitle>Business Information</CardTitle>
+                  <p className={styles.sectionDescription}>This information will appear on invoices and reports.</p>
+                </CardHeader>
+                <CardContent>
+                  <Input
+                    label="Business Name"
                     id="businessName"
                     name="businessName"
                     value={formData.businessName}
                     onChange={handleChange}
-                    className={`${styles.input} ${errors.businessName ? styles.inputError : ""}`}
-                    disabled={isSubmitting}
+                    error={errors.businessName}
                     required
+                    disabled={isSubmitting}
+                    fullWidth
                   />
-                  {errors.businessName && <span className={styles.fieldError}>{errors.businessName}</span>}
-                </div>
-
-                <div className={styles.field}>
-                  <label htmlFor="businessAddress" className={styles.label}>Address</label>
-                  <textarea
+                  <Textarea
+                    label="Address"
                     id="businessAddress"
                     name="businessAddress"
                     value={formData.businessAddress}
                     onChange={handleChange}
-                    className={`${styles.input} ${styles.textarea}`}
                     disabled={isSubmitting}
                     rows={3}
                     placeholder="Complete business address"
+                    fullWidth
                   />
-                </div>
-
-                <div className={styles.formRow}>
-                  <div className={styles.field}>
-                    <label htmlFor="businessPhone" className={styles.label}>Phone</label>
-                    <input
+                  <div className={styles.formRow}>
+                    <Input
+                      label="Phone"
                       type="tel"
                       id="businessPhone"
                       name="businessPhone"
                       value={formData.businessPhone}
                       onChange={handleChange}
-                      className={styles.input}
                       disabled={isSubmitting}
+                      fullWidth
                     />
-                  </div>
-                  <div className={styles.field}>
-                    <label htmlFor="businessEmail" className={styles.label}>Email</label>
-                    <input
+                    <Input
+                      label="Email"
                       type="email"
                       id="businessEmail"
                       name="businessEmail"
                       value={formData.businessEmail}
                       onChange={handleChange}
-                      className={styles.input}
                       disabled={isSubmitting}
+                      fullWidth
                     />
                   </div>
-                </div>
-
-                <div className={styles.field}>
-                  <label htmlFor="businessGstin" className={styles.label}>GSTIN</label>
-                  <input
-                    type="text"
+                  <Input
+                    label="GSTIN"
                     id="businessGstin"
                     name="businessGstin"
                     value={formData.businessGstin}
                     onChange={handleChange}
-                    className={styles.input}
                     disabled={isSubmitting}
                     placeholder="15-character GSTIN"
                     maxLength={15}
+                    fullWidth
                   />
-                </div>
-
-                <div className={styles.formRow}>
-                  <div className={styles.field}>
-                    <label htmlFor="businessState" className={styles.label}>State <span className={styles.required}>*</span></label>
-                    <input
-                      type="text"
+                  <div className={styles.formRow}>
+                    <Input
+                      label="State"
                       id="businessState"
                       name="businessState"
                       value={formData.businessState}
                       onChange={handleChange}
-                      className={`${styles.input} ${errors.businessState ? styles.inputError : ""}`}
-                      disabled={isSubmitting}
+                      error={errors.businessState}
                       required
+                      disabled={isSubmitting}
+                      fullWidth
                     />
-                    {errors.businessState && <span className={styles.fieldError}>{errors.businessState}</span>}
-                  </div>
-                  <div className={styles.field}>
-                    <label htmlFor="businessCity" className={styles.label}>City</label>
-                    <input
-                      type="text"
+                    <Input
+                      label="City"
                       id="businessCity"
                       name="businessCity"
                       value={formData.businessCity}
                       onChange={handleChange}
-                      className={styles.input}
                       disabled={isSubmitting}
+                      fullWidth
                     />
-                  </div>
-                  <div className={styles.field}>
-                    <label htmlFor="businessPincode" className={styles.label}>PIN Code</label>
-                    <input
-                      type="text"
+                    <Input
+                      label="PIN Code"
                       id="businessPincode"
                       name="businessPincode"
                       value={formData.businessPincode}
                       onChange={handleChange}
-                      className={styles.input}
                       disabled={isSubmitting}
                       maxLength={6}
+                      fullWidth
                     />
                   </div>
-                </div>
-
-                <div className={styles.field}>
-                  <label htmlFor="logoUrl" className={styles.label}>Logo URL</label>
-                  <input
+                  <Input
+                    label="Logo URL"
                     type="url"
                     id="logoUrl"
                     name="logoUrl"
                     value={formData.logoUrl}
                     onChange={handleChange}
-                    className={styles.input}
                     disabled={isSubmitting}
                     placeholder="https://example.com/logo.png"
+                    fullWidth
                   />
-                </div>
-
-                <div className={styles.field}>
-                  <label htmlFor="invoicePrefix" className={styles.label}>Invoice Prefix</label>
-                  <div className={styles.discountRow}>
-                    <input
-                      type="text"
-                      id="invoicePrefix"
-                      name="invoicePrefix"
-                      value={formData.invoicePrefix}
-                      onChange={handleChange}
-                      className={styles.input}
-                      disabled={isSubmitting}
-                      maxLength={10}
-                    />
-                    <span className={styles.prefixPreview}>Invoice format: {formData.invoicePrefix}-2026-001</span>
-                  </div>
-                </div>
-              </div>
-
-              <button type="submit" className={styles.saveBtn} disabled={isSubmitting}>
-                {isSubmitting ? "Saving..." : "Save Business Settings"}
-              </button>
+                  <Input
+                    label="Invoice Prefix"
+                    id="invoicePrefix"
+                    name="invoicePrefix"
+                    value={formData.invoicePrefix}
+                    onChange={handleChange}
+                    disabled={isSubmitting}
+                    maxLength={10}
+                    fullWidth
+                  />
+                  <p className={styles.prefixPreview}>Invoice format: {formData.invoicePrefix}-2026-001</p>
+                </CardContent>
+                <CardFooter>
+                  <Button type="submit" variant="primary" loading={isSubmitting} disabled={isSubmitting}>
+                    {isSubmitting ? "Saving..." : "Save Business Settings"}
+                  </Button>
+                </CardFooter>
+              </Card>
             </form>
           )}
 
-          <div className={styles.dangerZone}>
-            <h3>Danger Zone</h3>
-            <p>Once you delete your account, there is no going back. Please be certain.</p>
-            <button
-              type="button"
-              className={styles.deleteBtn}
-              onClick={() => {
+          <Card className={styles.dangerCard}>
+            <CardHeader>
+              <CardTitle>Danger Zone</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p>Once you delete your account, there is no going back. Please be certain.</p>
+            </CardContent>
+            <CardFooter>
+              <Button variant="error" onClick={() => {
                 if (confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
-                  alert("Account deletion not implemented yet");
+                  toast.error("Account deletion not implemented yet");
                 }
-              }}
-            >
-              Delete Account
-            </button>
-          </div>
+              }}>
+                Delete Account
+              </Button>
+            </CardFooter>
+          </Card>
 
-          <div className={styles.logoutSection}>
-            <button className={styles.logoutBtn} onClick={handleLogout}>
-              Log Out
-            </button>
-            <p className={styles.logoutHint}>Sign out of your account</p>
-          </div>
+          <Card className={styles.logoutCard}>
+            <CardHeader>
+              <CardTitle>Sign Out</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className={styles.logoutHint}>Sign out of your account</p>
+            </CardContent>
+            <CardFooter>
+              <Button variant="ghost" onClick={handleLogout}>
+                Log Out
+              </Button>
+            </CardFooter>
+          </Card>
         </div>
       </div>
     </div>

@@ -1,8 +1,8 @@
 .container {
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
-  border: 1px solid #f3f4f6;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
@@ -10,27 +10,27 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #f3f4f6;
+  padding: var(--spacing-5) var(--spacing-6);
+  border-bottom: 1px solid var(--border-light);
 }
 
 .header h3 {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #111827;
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
   margin: 0;
 }
 
 .viewAll {
-  font-size: 0.875rem;
-  color: #667eea;
+  font-size: var(--text-sm);
+  color: var(--color-primary-600);
   text-decoration: none;
-  font-weight: 500;
-  transition: color 0.2s;
+  font-weight: var(--font-medium);
+  transition: color var(--transition-fast);
 }
 
 .viewAll:hover {
-  color: #4f46e5;
+  color: var(--color-primary-700);
 }
 
 .empty {
@@ -38,39 +38,39 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 3rem 2rem;
+  padding: var(--spacing-12) var(--spacing-6);
   text-align: center;
-  color: #9ca3af;
+  color: var(--text-muted);
 }
 
 .empty svg {
-  margin-bottom: 1rem;
+  margin-bottom: var(--spacing-4);
   opacity: 0.5;
 }
 
 .empty p {
-  margin: 0 0 1rem;
-  font-size: 0.9375rem;
-  color: #6b7280;
+  margin: 0 0 var(--spacing-4);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
 }
 
 .createBtn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1.25rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: #fff;
-  border-radius: 8px;
-  font-size: 0.875rem;
-  font-weight: 500;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3) var(--spacing-5);
+  background: linear-gradient(135deg, var(--color-primary-600) 0%, var(--color-primary-700) 100%);
+  color: var(--text-inverse);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
   text-decoration: none;
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .createBtn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  box-shadow: var(--shadow-md);
 }
 
 .tableWrapper {
@@ -80,25 +80,25 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 .table th {
   text-align: left;
-  padding: 0.75rem 1.5rem;
-  font-weight: 600;
-  font-size: 0.75rem;
+  padding: var(--spacing-3) var(--spacing-6);
+  font-weight: var(--font-semibold);
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #6b7280;
-  background: #f9fafb;
-  border-bottom: 1px solid #f3f4f6;
+  color: var(--text-muted);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-light);
 }
 
 .table td {
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid #f3f4f6;
-  color: #374151;
+  padding: var(--spacing-4) var(--spacing-6);
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-primary);
   vertical-align: middle;
 }
 
@@ -107,12 +107,12 @@
 }
 
 .table tbody tr:hover td {
-  background: #f9fafb;
+  background: var(--bg-secondary);
 }
 
 .invoiceLink {
-  font-weight: 600;
-  color: #667eea;
+  font-weight: var(--font-semibold);
+  color: var(--color-primary-600);
   text-decoration: none;
 }
 
@@ -121,28 +121,25 @@
 }
 
 .amount {
-  font-weight: 600;
-  color: #111827;
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
   font-variant-numeric: tabular-nums;
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.25rem 0.625rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  white-space: nowrap;
 }
 
 @media (max-width: 640px) {
   .table th,
   .table td {
-    padding: 0.75rem 1rem;
+    padding: var(--spacing-3) var(--spacing-4);
   }
 
   .header {
-    padding: 1rem;
+    padding: var(--spacing-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .createBtn,
+  .viewAll {
+    transition: none;
   }
 }
