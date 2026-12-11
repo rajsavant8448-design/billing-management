@@ -40,48 +40,60 @@ export async function GET(request) {
     let filename = "";
 
     if (reportType === "sales") {
-      const sales = await db
-        .select({
-          id: invoices.id,
-          invoiceNumber: invoices.invoiceNumber,
-          saleNumber: invoices.saleNumber,
-          customerName: invoices.customerName,
-          customerPhone: invoices.customerPhone,
-          customerEmail: invoices.customerEmail,
-          subtotal: invoices.subtotal,
-          discount: invoices.discount,
-          discountAmount: invoices.discountAmount,
-          taxableAmount: invoices.taxableAmount,
-          gstRate: invoices.gstRate,
-          gstAmount: invoices.gstAmount,
-          total: invoices.total,
-          paidAmount: invoices.paidAmount,
-          balanceAmount: invoices.balanceAmount,
-          status: invoices.status,
-          paymentStatus: invoices.paymentStatus,
-          dueDate: invoices.dueDate,
-          createdAt: invoices.createdAt,
-        })
-        .from(invoices)
-        .where(and(eq(invoices.status, "completed"), gte(invoices.createdAt, start), lte(invoices.createdAt, end)))
-        .orderBy(desc(invoices.createdAt));
+      console.log("Sales export: start=", start, "end=", end);
+      try {
+        const sales = await db
+          .select({
+            id: invoices.id,
+            invoiceNumber: invoices.invoiceNumber,
+            saleNumber: invoices.saleNumber,
+            customerName: invoices.customerName,
+            customerPhone: invoices.customerPhone,
+            subtotal: invoices.subtotal,
+            discount: invoices.discount,
+            discountAmount: invoices.discountAmount,
+            taxableAmount: invoices.taxableAmount,
+            cgstRate: invoices.cgstRate,
+            sgstRate: invoices.sgstRate,
+            igstRate: invoices.igstRate,
+            gstAmount: invoices.gstAmount,
+            total: invoices.total,
+            paidAmount: invoices.paidAmount,
+            balanceAmount: invoices.balanceAmount,
+            status: invoices.status,
+            paymentStatus: invoices.paymentStatus,
+            dueDate: invoices.dueDate,
+            createdAt: invoices.createdAt,
+          })
+          .from(invoices)
+          .where(and(eq(invoices.status, "completed"), gte(invoices.createdAt, start), lte(invoices.createdAt, end)))
+          .orderBy(desc(invoices.createdAt));
+        console.log("Sales export: sales result:", JSON.stringify(sales, null, 2));
 
-      const headers = [
-        "Invoice Number", "Sale Number", "Customer Name", "Customer Phone", "Customer Email",
-        "Subtotal", "Discount %", "Discount Amount", "Taxable Amount", "GST Rate %", "GST Amount",
-        "Total", "Paid Amount", "Balance Amount", "Status", "Payment Status", "Due Date", "Created At"
-      ];
+        const headers = [
+          "Invoice Number", "Sale Number", "Customer Name", "Customer Phone",
+          "Subtotal", "Discount %", "Discount Amount", "Taxable Amount", "CGST Rate %", "SGST Rate %", "IGST Rate %", "GST Amount",
+          "Total", "Paid Amount", "Balance Amount", "Status", "Payment Status", "Due Date", "Created At"
+        ];
 
-      const rows = sales.map(s => [
-        s.invoiceNumber, s.saleNumber, s.customerName, s.customerPhone, s.customerEmail || "",
-        s.subtotal, s.discount, s.discountAmount, s.taxableAmount, s.gstRate, s.gstAmount,
-        s.total, s.paidAmount, s.balanceAmount, s.status, s.paymentStatus,
-        s.dueDate ? new Date(s.dueDate).toISOString().split("T")[0] : "",
-        new Date(s.createdAt).toISOString()
-      ]);
+        const rows = sales.map(s => {
+          const gstRate = (Number(s.cgstRate) || 0) + (Number(s.sgstRate) || 0) + (Number(s.igstRate) || 0);
+          return [
+            s.invoiceNumber, s.saleNumber, s.customerName, s.customerPhone,
+            s.subtotal, s.discount, s.discountAmount, s.taxableAmount, 
+            Number(s.cgstRate).toFixed(2), Number(s.sgstRate).toFixed(2), Number(s.igstRate).toFixed(2), s.gstAmount,
+            s.total, s.paidAmount, s.balanceAmount, s.status, s.paymentStatus,
+            s.dueDate ? new Date(s.dueDate).toISOString().split("T")[0] : "",
+            new Date(s.createdAt).toISOString()
+          ];
+        });
 
-      csvContent = [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(",")).join("\n");
-      filename = `sales_report_${start.toISOString().split("T")[0]}_to_${end.toISOString().split("T")[0]}.csv`;
+        csvContent = [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(",")).join("\n");
+        filename = `sales_report_${start.toISOString().split("T")[0]}_to_${end.toISOString().split("T")[0]}.csv`;
+      } catch (queryError) {
+        console.error("Sales export query error:", queryError);
+        throw queryError;
+      }
     }
     else if (reportType === "sales-by-product") {
       const salesByProduct = await db
@@ -116,7 +128,6 @@ export async function GET(request) {
           customerId: invoices.customerId,
           customerName: invoices.customerName,
           customerPhone: invoices.customerPhone,
-          customerEmail: invoices.customerEmail,
           salesCount: count(invoices.id),
           totalRevenue: sum(invoices.total),
           paidAmount: sum(invoices.paidAmount),
@@ -124,12 +135,12 @@ export async function GET(request) {
         })
         .from(invoices)
         .where(and(eq(invoices.status, "completed"), gte(invoices.createdAt, start), lte(invoices.createdAt, end)))
-        .groupBy(invoices.customerId, invoices.customerName, invoices.customerPhone, invoices.customerEmail)
+        .groupBy(invoices.customerId, invoices.customerName, invoices.customerPhone)
         .orderBy(desc(sum(invoices.total)));
 
-      const headers = ["Customer ID", "Customer Name", "Phone", "Email", "Sales Count", "Total Revenue", "Paid Amount", "Balance Amount"];
+      const headers = ["Customer ID", "Customer Name", "Phone", "Sales Count", "Total Revenue", "Paid Amount", "Balance Amount"];
       const rows = salesByCustomer.map(c => [
-        c.customerId, c.customerName, c.customerPhone || "", c.customerEmail || "",
+        c.customerId, c.customerName, c.customerPhone || "",
         c.salesCount, c.totalRevenue, c.paidAmount, c.balanceAmount
       ]);
 
