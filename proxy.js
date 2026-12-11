@@ -17,7 +17,7 @@ function getSessionSecret() {
   return new TextEncoder().encode(secret);
 }
 
-export async function middleware(request) {
+export async function proxy(request) {
   const SESSION_SECRET = getSessionSecret();
   const { pathname } = request.nextUrl;
 
