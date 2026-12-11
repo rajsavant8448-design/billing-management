@@ -94,7 +94,7 @@ export default function InvoiceDetailPage() {
   }, [fetchInvoice]);
 
   const handlePrint = () => {
-    window.open(`/invoices/${id}/print`, "_blank");
+    window.open(`/api/invoices/${id}/print`, "_blank");
   };
 
   const handlePayment = () => {

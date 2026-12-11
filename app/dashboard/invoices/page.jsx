@@ -156,7 +156,7 @@ export default function InvoicesPage() {
   };
 
   const handlePrint = (invoice) => {
-    window.open(`/invoices/${invoice.id}/print`, "_blank");
+    window.open(`/api/invoices/${invoice.id}/print`, "_blank");
   };
 
   if (isLoading) {
