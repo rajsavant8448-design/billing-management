@@ -1,5 +1,5 @@
-import { drizzle } from "drizzle-orm/neon-http";
-import { neon } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 import * as schema from "./schema.js";
 
 const connectionString = process.env.DATABASE_URL;
@@ -8,5 +8,6 @@ if (!connectionString) {
   throw new Error("DATABASE_URL environment variable is required");
 }
 
-const sql = neon(connectionString);
-export const db = drizzle(sql, { schema });
+// Use standard pg Pool for local PostgreSQL (and Neon with pooling)
+const pool = new Pool({ connectionString });
+export const db = drizzle(pool, { schema });
