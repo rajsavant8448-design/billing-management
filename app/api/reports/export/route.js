@@ -212,7 +212,7 @@ export async function GET(request) {
         })
         .from(products)
         .leftJoin(categories, eq(products.categoryId, categories.id))
-        .where(and(eq(products.isActive, true), lt(products.stock, products.minStock), sql`${products.stock} > 0`))
+        .where(and(eq(products.isActive, true), sql`${products.stock} < ${products.minStock}`, sql`${products.stock} > 0`))
         .orderBy(products.stock);
 
       const headers = ["Product ID", "Name", "SKU", "Stock", "Min Stock", "Unit", "Price", "Category", "Shortage"];
