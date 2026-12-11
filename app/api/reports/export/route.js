@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db/index.js";
-import { invoices, invoiceItems, payments, products, customers, stockMovements } from "@/db/schema.js";
+import { invoices, invoiceItems, payments, products, customers, stockMovements, categories } from "@/db/schema.js";
 import { eq, count, desc, gte, lte, sql, and, or, sum } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 
