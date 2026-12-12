@@ -12,9 +12,11 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const { productId, newQuantity, reason } = body;
+    // Support both newQuantity and newStock for backward compatibility
+    const { productId, newQuantity, newStock, reason } = body;
+    const quantity = newQuantity ?? newStock;
 
-    if (!productId || newQuantity === undefined || newQuantity < 0) {
+    if (!productId || quantity === undefined || quantity < 0) {
       return NextResponse.json({ error: "Product ID and non-negative quantity are required" }, { status: 400 });
     }
 
@@ -33,27 +35,27 @@ export async function POST(request) {
     }
 
     const previousStock = product.stock;
-    const newStock = newQuantity;
+    const newStockValue = quantity;
 
-    if (previousStock === newStock) {
+    if (previousStock === newStockValue) {
       return NextResponse.json({ error: "New quantity is the same as current stock" }, { status: 400 });
     }
 
-    const type = newStock > previousStock ? "in" : "out";
-    const quantity = Math.abs(newStock - previousStock);
+    const type = newStockValue > previousStock ? "in" : "out";
+    const qty = Math.abs(newStockValue - previousStock);
 
     await db.transaction(async (tx) => {
       await tx
         .update(products)
-        .set({ stock: newStock, updatedAt: new Date() })
+        .set({ stock: newStockValue, updatedAt: new Date() })
         .where(eq(products.id, productId));
 
       await tx.insert(stockMovements).values({
         productId,
         type: "adjust",
-        quantity,
+        quantity: qty,
         previousStock,
-        newStock,
+        newStock: newStockValue,
         reason: `Manual adjustment: ${reason.trim()}`,
         referenceType: "manual",
         userId: user.id,
@@ -63,7 +65,7 @@ export async function POST(request) {
     return NextResponse.json({
       success: true,
       message: "Stock adjusted successfully",
-      product: { id: product.id, name: product.name, previousStock, newStock },
+      product: { id: product.id, name: product.name, previousStock, newStock: newStockValue },
     });
   } catch (error) {
     console.error("Stock adjust error:", error);

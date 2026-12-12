@@ -14,10 +14,10 @@ export async function GET() {
     const [business] = await db.select().from(businessSettings).limit(1);
 
     if (!business) {
-      return NextResponse.json({ business: null });
+      return NextResponse.json({ businessSettings: null });
     }
 
-    return NextResponse.json({ business });
+    return NextResponse.json({ businessSettings: business });
   } catch (error) {
     console.error("Business settings fetch error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

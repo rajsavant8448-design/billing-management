@@ -4,14 +4,15 @@
   left: 0;
   height: 100vh;
   width: var(--sidebar-width);
-  background: var(--bg-inverse);
+  background: linear-gradient(180deg, var(--navy-900) 0%, var(--navy-800) 50%, var(--navy-900) 100%);
   color: var(--text-inverse);
   display: flex;
   flex-direction: column;
-  z-index: var(--z-sticky);
+  z-index: var(--z-nav);
   transform: translateX(-100%);
-  transition: transform var(--transition-slower) cubic-bezier(0.16, 1, 0.3, 1), width var(--transition-slower) cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--transition-slower) cubic-bezier(0.16, 1, 0.3, 1), width var(--transition-slower) cubic-bezier(0.16, 1, 0.3, 1), box-shadow var(--transition-slow);
   box-shadow: var(--shadow-xl);
+  border-right: 1px solid var(--border-light);
 }
 
 .sidebarOpen {
@@ -25,8 +26,9 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5);
-  z-index: calc(var(--z-sticky) - 1);
+  background: rgba(12, 30, 51, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: calc(var(--z-nav) - 1);
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--transition-base), visibility var(--transition-base);
@@ -41,9 +43,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--spacing-5) var(--spacing-4);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  min-height: 64px;
+  padding: var(--spacing-5) var(--spacing-5);
+  border-bottom: 1px solid var(--border-light);
+  min-height: 72px;
+  position: relative;
 }
 
 .logo {
@@ -58,18 +61,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  background: linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-primary-700) 100%);
-  border-radius: var(--radius-md);
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-700) 100%);
+  border-radius: var(--radius-lg);
   color: var(--text-inverse);
   flex-shrink: 0;
-  transition: transform var(--transition-base);
+  box-shadow: var(--shadow-md);
+  transition: all var(--transition-base);
 }
 
-.sidebar:hover .logoIcon,
+.sidebar:not(.collapsed):hover .logoIcon,
 .logo:hover .logoIcon {
   transform: scale(1.05);
+  box-shadow: var(--shadow-lg);
 }
 
 .logoText {
@@ -78,37 +83,59 @@
   color: var(--text-inverse);
   white-space: nowrap;
   overflow: hidden;
-  transition: opacity var(--transition-fast), width var(--transition-fast);
+  transition: opacity var(--transition-fast), width var(--transition-fast), transform var(--transition-fast);
 }
 
 .collapsed .logoText {
   opacity: 0;
   width: 0;
   pointer-events: none;
+  transform: translateX(-10px);
 }
 
 .collapseBtn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-md);
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(248, 250, 252, 0.6);
   background: transparent;
   transition: all var(--transition-fast);
   flex-shrink: 0;
 }
 
 .collapseBtn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(248, 250, 252, 0.1);
   color: var(--text-inverse);
+  transform: scale(1.05);
+}
+
+.collapseBtn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
 }
 
 .nav {
   flex: 1;
-  padding: var(--spacing-4) var(--spacing-2);
+  padding: var(--spacing-4) var(--spacing-3);
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-medium) transparent;
+}
+
+.nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+.nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.nav::-webkit-scrollbar-thumb {
+  background: var(--border-medium);
+  border-radius: var(--radius-full);
 }
 
 .menu {
@@ -122,24 +149,38 @@
   align-items: center;
   gap: var(--spacing-3);
   padding: var(--spacing-3) var(--spacing-4);
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(248, 250, 252, 0.7);
   text-decoration: none;
-  border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
+  border-radius: var(--radius-lg);
+  transition: all var(--transition-base);
   position: relative;
   border-left: 3px solid transparent;
   white-space: nowrap;
+  margin-bottom: var(--spacing-1);
 }
 
 .menuItem:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(248, 250, 252, 0.08);
   color: var(--text-inverse);
+  transform: translateX(2px);
 }
 
 .menuItem.active {
-  background: rgba(59, 130, 246, 0.15);
-  color: var(--color-primary-400);
-  border-left-color: var(--color-primary-500);
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0.05) 100%);
+  color: var(--primary-300);
+  border-left-color: var(--primary-500);
+  font-weight: var(--font-medium);
+}
+
+.menuItem.active::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--primary-400), var(--primary-600));
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
 }
 
 .icon {
@@ -150,12 +191,17 @@
   height: 24px;
   flex-shrink: 0;
   color: currentColor;
+  transition: all var(--transition-fast);
+}
+
+.menuItem:hover .icon {
+  transform: scale(1.1);
 }
 
 .label {
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
-  transition: opacity var(--transition-fast), width var(--transition-fast);
+  transition: opacity var(--transition-fast), width var(--transition-fast), transform var(--transition-fast);
   overflow: hidden;
 }
 
@@ -163,6 +209,7 @@
   opacity: 0;
   width: 0;
   pointer-events: none;
+  transform: translateX(-10px);
 }
 
 .activeIndicator {
@@ -172,34 +219,55 @@
   transform: translateY(-50%);
   width: 6px;
   height: 6px;
-  background: var(--color-primary-500);
+  background: var(--primary-500);
   border-radius: 50%;
   margin-right: var(--spacing-2);
+  box-shadow: 0 0 8px var(--primary-500);
+  animation: pulse 2s ease-in-out infinite;
 }
 
 .footer {
-  padding: var(--spacing-4) var(--spacing-4);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: var(--spacing-5) var(--spacing-4);
+  border-top: 1px solid var(--border-light);
   text-align: center;
 }
 
 .version {
   margin: 0;
   font-size: var(--text-xs);
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(248, 250, 252, 0.35);
   white-space: nowrap;
   overflow: hidden;
+  transition: opacity var(--transition-fast);
 }
 
 .collapsed .version {
   display: none;
 }
 
+/* Mobile first - sidebar hidden by default */
+@media (max-width: 1023px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .sidebarOpen {
+    transform: translateX(0);
+    box-shadow: var(--shadow-2xl);
+  }
+
+  .overlay {
+    display: block;
+  }
+}
+
+/* Desktop - sidebar always visible */
 @media (min-width: 1024px) {
   .sidebar {
     transform: translateX(0);
     position: sticky;
     height: 100vh;
+    box-shadow: var(--shadow-lg);
   }
 
   .overlay {
@@ -208,6 +276,31 @@
 
   .collapsed {
     width: var(--sidebar-collapsed-width);
+  }
+
+  /* Hover to expand on desktop */
+  .collapsed:hover {
+    width: var(--sidebar-width);
+  }
+
+  .collapsed:hover .logoText {
+    opacity: 1;
+    width: auto;
+    transform: translateX(0);
+  }
+
+  .collapsed:hover .label {
+    opacity: 1;
+    width: auto;
+    transform: translateX(0);
+  }
+
+  .collapsed:hover .version {
+    display: block;
+  }
+
+  .collapsed:hover .collapseBtn {
+    transform: rotate(180deg);
   }
 }
 
@@ -218,7 +311,44 @@
   .logoText,
   .menuItem,
   .label,
-  .collapseBtn {
+  .collapseBtn,
+  .activeIndicator {
     transition: none;
+    animation: none;
+  }
+}
+
+/* Active page highlight for collapsed state */
+@media (min-width: 1024px) {
+  .collapsed .menuItem.active {
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.2) 0%, rgba(99, 102, 241, 0.05) 100%);
+  }
+
+  .collapsed .menuItem::after {
+    content: attr(aria-label) || attr(title);
+    position: absolute;
+    left: calc(var(--sidebar-collapsed-width) + 12px);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: var(--spacing-2) var(--spacing-3);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    color: var(--text-primary);
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: all var(--transition-fast);
+    z-index: var(--z-tooltip);
+  }
+
+  .collapsed .menuItem:hover::after {
+    opacity: 1;
+    visibility: visible;
+    left: calc(var(--sidebar-collapsed-width) + 16px);
   }
 }

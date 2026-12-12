@@ -1,108 +1,104 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5);
-  backdrop-filter: blur(2px);
+  background: rgba(12, 30, 51, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: var(--z-modal-backdrop);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--spacing-4);
-  z-index: var(--z-modal-backdrop);
   opacity: 0;
-  visibility: hidden;
-  transition: opacity var(--transition-slow), visibility var(--transition-slow);
+  animation: fadeIn var(--transition-base) ease-out forwards;
 }
 
 .overlayOpen {
   opacity: 1;
-  visibility: visible;
 }
 
 .modal {
-  background: var(--bg-primary);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-xl);
-  max-height: 90vh;
+  position: relative;
+  width: 100%;
+  max-height: calc(100vh - 2rem);
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-2xl);
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  transform: scale(0.95) translateY(10px);
-  transition: transform var(--transition-slow), opacity var(--transition-slow);
-  opacity: 0;
+  transform: scale(0.95);
+  animation: scaleIn var(--transition-base) ease-out forwards;
+  animation-delay: 50ms;
 }
 
-.overlayOpen .modal {
-  transform: scale(1) translateY(0);
-  opacity: 1;
-}
-
+/* Sizes */
 .sm {
-  width: 100%;
   max-width: 400px;
 }
 
 .md {
-  width: 100%;
   max-width: 560px;
 }
 
 .lg {
-  width: 100%;
   max-width: 720px;
 }
 
 .xl {
-  width: 100%;
   max-width: 960px;
 }
 
 .full {
-  width: 100%;
-  max-width: 100%;
-  max-height: 100vh;
-  height: 100vh;
-  border-radius: 0;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100vh - 2rem);
+  border-radius: var(--radius-xl);
 }
 
+/* Header */
 .header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--spacing-4);
-  padding: var(--spacing-6);
+  padding: var(--spacing-5) var(--spacing-6);
   border-bottom: 1px solid var(--border-light);
-  flex-shrink: 0;
+  flex-wrap: wrap;
 }
 
 .title {
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: var(--font-semibold);
   color: var(--text-primary);
-  margin: 0 0 var(--spacing-1);
+  margin: 0;
+  line-height: var(--leading-tight);
 }
 
 .description {
+  margin: var(--spacing-1) 0 0;
   font-size: var(--text-sm);
   color: var(--text-muted);
-  margin: 0;
+  line-height: var(--leading-relaxed);
 }
 
 .closeButton {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
   border-radius: var(--radius-md);
   color: var(--text-muted);
   background: transparent;
   transition: all var(--transition-fast);
-  flex-shrink: 0;
+  border: 1px solid transparent;
 }
 
 .closeButton:hover {
-  background: var(--bg-tertiary);
+  background: var(--bg-hover);
   color: var(--text-primary);
+  border-color: var(--border-light);
 }
 
 .closeButton:focus-visible {
@@ -110,36 +106,45 @@
   box-shadow: var(--shadow-focus);
 }
 
+/* Content */
 .content {
-  padding: var(--spacing-6);
-  overflow-y: auto;
   flex: 1;
+  overflow-y: auto;
+  padding: var(--spacing-6);
+  min-height: 0;
 }
 
-@media (max-width: 640px) {
-  .overlay {
-    padding: 0;
-    align-items: flex-end;
-  }
+/* Footer */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4) var(--spacing-6);
+  border-top: 1px solid var(--border-light);
+  background: var(--bg-secondary);
+  border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
+}
 
-  .modal {
-    max-height: 100vh;
-    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-    transform: translateY(100%);
-  }
+/* Scrollbar for modal content */
+.content::-webkit-scrollbar {
+  width: 6px;
+}
 
-  .overlayOpen .modal {
-    transform: translateY(0);
-  }
+.content::-webkit-scrollbar-track {
+  background: transparent;
+}
 
-  .full {
-    border-radius: 0;
-  }
+.content::-webkit-scrollbar-thumb {
+  background: var(--border-medium);
+  border-radius: var(--radius-full);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .overlay,
   .modal {
-    transition: none;
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 }

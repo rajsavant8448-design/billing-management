@@ -11,91 +11,148 @@
 }
 
 .topLeft {
-  top: 0;
-  left: 0;
+  top: var(--spacing-4);
+  left: var(--spacing-4);
   align-items: flex-start;
 }
 
 .topRight {
-  top: 0;
-  right: 0;
+  top: var(--spacing-4);
+  right: var(--spacing-4);
   align-items: flex-end;
 }
 
 .bottomLeft {
-  bottom: 0;
-  left: 0;
+  bottom: var(--spacing-4);
+  left: var(--spacing-4);
   align-items: flex-start;
-  flex-direction: column-reverse;
 }
 
 .bottomRight {
-  bottom: 0;
-  right: 0;
+  bottom: var(--spacing-4);
+  right: var(--spacing-4);
   align-items: flex-end;
-  flex-direction: column-reverse;
 }
 
 .topCenter {
-  top: 0;
+  top: var(--spacing-4);
   left: 50%;
   transform: translateX(-50%);
   align-items: center;
 }
 
 .bottomCenter {
-  bottom: 0;
+  bottom: var(--spacing-4);
   left: 50%;
   transform: translateX(-50%);
   align-items: center;
-  flex-direction: column-reverse;
 }
 
 .toast {
   display: flex;
   align-items: flex-start;
   gap: var(--spacing-3);
-  padding: var(--spacing-4);
-  background: var(--bg-primary);
+  width: 100%;
+  max-width: 420px;
+  padding: var(--spacing-4) var(--spacing-5);
+  background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-xl);
   pointer-events: auto;
-  min-width: 300px;
-  max-width: 420px;
-  animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateX(100%) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
+  animation: slideInRight var(--transition-base) ease-out;
+  position: relative;
+  overflow: hidden;
 }
 
 .toast.exiting {
-  animation: slideOut 0.2s ease forwards;
+  animation: slideOutRight var(--transition-fast) ease-in forwards;
 }
 
-@keyframes slideOut {
-  to {
+@keyframes slideInRight {
+  from {
     opacity: 0;
-    transform: translateX(100%) scale(0.95);
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
+@keyframes slideOutRight {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideOutLeft {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+.topLeft .toast,
+.bottomLeft .toast {
+  animation: slideInLeft var(--transition-base) ease-out;
+}
+
+.topLeft .toast.exiting,
+.bottomLeft .toast.exiting {
+  animation: slideOutLeft var(--transition-fast) ease-in forwards;
+}
+
+/* Variants */
+.success {
+  border-left: 4px solid var(--success-500);
+}
+
+.error {
+  border-left: 4px solid var(--error-500);
+}
+
+.warning {
+  border-left: 4px solid var(--warning-500);
+}
+
+.info {
+  border-left: 4px solid var(--primary-500);
+}
+
+.default {
+  border-left: 4px solid var(--text-muted);
+}
+
+/* Icon wrapper */
 .iconWrapper {
   display: flex;
   align-items: flex-start;
   justify-content: center;
+  flex-shrink: 0;
   width: 24px;
   height: 24px;
-  flex-shrink: 0;
-  margin-top: 2px;
+  color: inherit;
 }
 
 .iconWrapper svg {
@@ -103,9 +160,31 @@
   height: 24px;
 }
 
+.success .iconWrapper {
+  color: var(--success-500);
+}
+
+.error .iconWrapper {
+  color: var(--error-500);
+}
+
+.warning .iconWrapper {
+  color: var(--warning-500);
+}
+
+.info .iconWrapper {
+  color: var(--primary-500);
+}
+
+.default .iconWrapper {
+  color: var(--text-muted);
+}
+
+/* Content */
 .content {
   flex: 1;
   min-width: 0;
+  padding-top: 2px;
 }
 
 .title {
@@ -113,32 +192,43 @@
   font-weight: var(--font-semibold);
   color: var(--text-primary);
   margin-bottom: var(--spacing-1);
+  line-height: var(--leading-tight);
 }
 
 .message {
   font-size: var(--text-sm);
   color: var(--text-secondary);
-  line-height: 1.5;
+  line-height: var(--leading-relaxed);
+  word-break: break-word;
 }
 
+/* Close button */
 .close {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--radius-md);
   color: var(--text-muted);
   background: transparent;
   transition: all var(--transition-fast);
-  flex-shrink: 0;
+  border: none;
 }
 
 .close:hover {
-  background: var(--bg-tertiary);
+  background: var(--bg-hover);
   color: var(--text-primary);
 }
 
+.close:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* Progress bar */
 .progress {
   position: absolute;
   bottom: 0;
@@ -147,74 +237,18 @@
   background: currentColor;
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   opacity: 0.3;
-  transition: width 0.1s linear;
+  transition: width var(--transition-base) linear;
 }
 
-.success {
-  border-left: 4px solid var(--color-success-600);
-}
-
-.success .iconWrapper {
-  color: var(--color-success-600);
-}
-
-.error {
-  border-left: 4px solid var(--color-error-600);
-}
-
-.error .iconWrapper {
-  color: var(--color-error-600);
-}
-
-.warning {
-  border-left: 4px solid var(--color-warning-600);
-}
-
-.warning .iconWrapper {
-  color: var(--color-warning-600);
-}
-
-.info {
-  border-left: 4px solid var(--color-info-600);
-}
-
-.info .iconWrapper {
-  color: var(--color-info-600);
-}
-
-.default {
-  border-left: 4px solid var(--color-primary-600);
-}
-
-.default .iconWrapper {
-  color: var(--color-primary-600);
-}
-
-@media (max-width: 480px) {
-  .container {
-    left: var(--spacing-4);
-    right: var(--spacing-4);
-    max-width: none;
-    align-items: stretch;
-  }
-
-  .topLeft,
-  .topRight,
-  .bottomLeft,
-  .bottomRight {
-    align-items: stretch;
-  }
-
-  .toast {
-    min-width: 0;
-  }
+/* Entering animation */
+.entering {
+  animation: scaleIn var(--transition-base) ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toast {
-    animation: none;
-  }
-  .toast.exiting {
+  .toast,
+  .entering,
+  .exiting {
     animation: none;
   }
 }

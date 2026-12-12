@@ -1,17 +1,28 @@
 .card {
-  background: var(--bg-primary);
-  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
   transition: all var(--transition-base);
+  overflow: hidden;
 }
 
-.card.bordered {
-  border: 1px solid var(--border-light);
+.card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-medium);
+}
+
+.hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--border-strong);
 }
 
 .noBorder {
   border: none;
 }
 
+/* Padding variants */
 .paddingNone {
   padding: 0;
 }
@@ -28,19 +39,19 @@
   padding: var(--spacing-8);
 }
 
-.hover:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+.paddingXl {
+  padding: var(--spacing-10);
 }
 
+/* Header */
 .header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--spacing-4);
-  margin-bottom: var(--spacing-4);
-  padding-bottom: var(--spacing-4);
+  padding: var(--spacing-5) var(--spacing-6);
   border-bottom: 1px solid var(--border-light);
+  flex-wrap: wrap;
 }
 
 .headerAction {
@@ -52,30 +63,96 @@
   font-weight: var(--font-semibold);
   color: var(--text-primary);
   margin: 0;
+  line-height: var(--leading-tight);
 }
 
 .subtitle {
+  margin: var(--spacing-1) 0 0;
   font-size: var(--text-sm);
   color: var(--text-muted);
-  margin: var(--spacing-1) 0 0;
+  line-height: var(--leading-relaxed);
 }
 
+/* Content */
 .content {
-  /* content styles */
+  padding: var(--spacing-6);
 }
 
+/* Footer */
 .footer {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--spacing-3);
-  margin-top: var(--spacing-4);
-  padding-top: var(--spacing-4);
+  padding: var(--spacing-4) var(--spacing-6);
   border-top: 1px solid var(--border-light);
+  background: var(--bg-secondary);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+}
+
+/* Card with header but no extra padding */
+.withHeader .content {
+  padding-top: var(--spacing-4);
+}
+
+.withHeader .footer {
+  padding-bottom: var(--spacing-4);
+}
+
+/* Elevated card */
+.elevated {
+  box-shadow: var(--shadow-lg);
+}
+
+.elevated:hover {
+  box-shadow: var(--shadow-xl);
+}
+
+/* Outlined card */
+.outlined {
+  border-width: 2px;
+}
+
+.outlined:hover {
+  border-color: var(--primary-500);
+}
+
+/* Glass card */
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-light);
+}
+
+[data-theme="dark"] .glass {
+  background: rgba(16, 42, 67, 0.7);
+}
+
+/* Gradient border card */
+.gradientBorder {
+  position: relative;
+  background: var(--bg-card);
+  border: none;
+}
+
+.gradientBorder::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--primary-500), var(--accent-500));
+  z-index: -1;
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.gradientBorder:hover::before {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card {
+  .card,
+  .hover {
     transition: none;
   }
 }

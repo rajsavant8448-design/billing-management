@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db/index.js";
 import { invoices, invoiceItems, products, customers, payments } from "@/db/schema.js";
-import { eq, count, desc, gte, lte, sql, and, sum } from "drizzle-orm";
+import { eq, count, desc, gte, lte, sql, and, or, sum } from "drizzle-orm";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET(request) {
